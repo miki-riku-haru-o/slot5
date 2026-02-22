@@ -1,0 +1,1153 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ULTIMATE SLOT</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #131d36;
+      --line: #3a5ea0;
+      --text: #e9f1ff;
+      --muted: #abc1ea;
+      --ok: #87f2b6;
+      --warn: #ffd583;
+      --bad: #ff9a9a;
+      --gold: #ffd36a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1000px 600px at -10% -10%, rgba(96,153,255,.2), transparent 60%),
+        radial-gradient(700px 500px at 110% 110%, rgba(255,124,124,.16), transparent 60%),
+        linear-gradient(140deg, #0a1020, #101a31);
+      padding: 14px;
+    }
+    .app {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 12px;
+    }
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)), var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 12px 24px rgba(0,0,0,.28);
+    }
+    h1, h2 { margin: 0 0 8px; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 18px; color: #d5e4ff; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(100px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      border: 1px solid #365a99;
+      border-radius: 10px;
+      padding: 7px;
+      background: rgba(0,0,0,.22);
+    }
+    .k { font-size: 12px; color: var(--muted); }
+    .v { font-size: 19px; font-weight: 800; line-height: 1.2; }
+
+    .slotWrap {
+      border: 1px solid #3a5ea0;
+      border-radius: 12px;
+      background: radial-gradient(circle at 50% 0%, rgba(120,180,255,.16), transparent 55%), rgba(7,14,28,.55);
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    #slotCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid #2f4f8a;
+      background: #090f1d;
+    }
+    .lineInfo {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #b8cdf2;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .reelStops {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 8px;
+    }
+    .reelStop {
+      background: #8d2c2c;
+      border: 1px solid #ff9f9f;
+      font-size: 13px;
+      letter-spacing: .03em;
+    }
+    .mobileMoney {
+      display: none;
+      margin-top: 6px;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 6px;
+    }
+    .mobileMoney .mItem {
+      border: 1px solid #365a99;
+      border-radius: 8px;
+      background: rgba(0,0,0,.22);
+      padding: 6px 8px;
+    }
+    .mobileMoney .mLabel {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .mobileMoney .mVal {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .controls {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .control {
+      border: 1px solid #365b97;
+      border-radius: 9px;
+      padding: 8px;
+      background: rgba(0,0,0,.2);
+    }
+    .control label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    select, button, input {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    select, input {
+      border: 1px solid #3b62a5;
+      background: #f2f7ff;
+      color: #11203f;
+    }
+    button {
+      color: #fff;
+      background: #2f5aa2;
+      cursor: pointer;
+    }
+    button.spin {
+      background: linear-gradient(180deg, #3f78d8, #2b57a3);
+      border: 1px solid #89b1ff;
+      font-size: 16px;
+      letter-spacing: .04em;
+    }
+    button.stop {
+      background: linear-gradient(180deg, #f03f3f, #be2a2a);
+      border: 1px solid #ff8f8f;
+    }
+    button.secondary { background: #396a55; }
+    button.warn { background: #7c4936; }
+    button:disabled { opacity: .5; cursor: default; }
+
+    .actions {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0,1fr));
+      gap: 8px;
+    }
+    .actions.top {
+      margin-top: 2px;
+      margin-bottom: 8px;
+    }
+    .iconBtn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+    }
+    .iconBtn img {
+      width: 24px;
+      height: 24px;
+      display: block;
+      pointer-events: none;
+    }
+    .autoBadge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #ff6f6f;
+      border: 1px solid #ffd1d1;
+      color: #fff;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .result {
+      margin-top: 10px;
+      min-height: 1.4em;
+      font-weight: 900;
+    }
+    .good { color: var(--ok); }
+    .bad { color: var(--bad); }
+    .warn { color: var(--warn); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #3d629f;
+      padding: 6px;
+      text-align: left;
+    }
+    th { background: #1b335d; }
+
+    #log {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      max-height: 190px;
+      overflow: auto;
+      font-size: 13px;
+      color: #d2e3ff;
+    }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(100px, 1fr)); }
+      .actions { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .reelStops { grid-template-columns: 1fr; }
+      .mobileMoney { display: grid; }
+      .controls { grid-template-columns: 1fr; }
+      body { padding: 10px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+      button, select, input { min-height: 44px; }
+      .actions.top button { min-height: 56px; }
+      .iconBtn img { width: 28px; height: 28px; }
+    }
+    body.one-screen .app {
+      grid-template-columns: 1fr;
+      max-width: 980px;
+    }
+    body.one-screen .panel.side {
+      display: none;
+    }
+    body.one-screen .panel.main {
+      padding: 8px;
+    }
+    body.one-screen .stats {
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    body.one-screen .chip {
+      padding: 6px;
+    }
+    body.one-screen .k {
+      font-size: 11px;
+    }
+    body.one-screen .v {
+      font-size: 16px;
+    }
+    body.one-screen .actions.top {
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    body.one-screen .actions.top button {
+      min-height: 46px;
+      padding: 8px;
+    }
+    body.one-screen .iconBtn img {
+      width: 22px;
+      height: 22px;
+    }
+    body.one-screen .slotWrap {
+      padding: 6px;
+    }
+    body.one-screen #slotCanvas {
+      max-height: 42vh;
+      object-fit: contain;
+    }
+    body.one-screen .lineInfo {
+      font-size: 12px;
+      margin-top: 4px;
+      gap: 6px;
+    }
+    body.one-screen .reelStops {
+      margin-top: 6px;
+      gap: 6px;
+    }
+    body.one-screen .reelStop {
+      min-height: 38px;
+      font-size: 12px;
+    }
+    body.one-screen .controls {
+      margin-top: 6px;
+      gap: 6px;
+    }
+    body.one-screen .control {
+      padding: 6px;
+    }
+    body.one-screen .control label {
+      margin-bottom: 2px;
+    }
+    body.one-screen .result {
+      margin-top: 6px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="panel main" id="mainPanel">
+      <h1>ULTIMATE SLOT</h1>
+      <div class="stats">
+        <div class="chip"><div class="k">残高</div><div class="v" id="balance">0</div></div>
+        <div class="chip"><div class="k">BET</div><div class="v" id="betView">0</div></div>
+        <div class="chip"><div class="k">有効ライン</div><div class="v" id="lineView">0</div></div>
+        <div class="chip"><div class="k">最終配当</div><div class="v" id="lastWin">0</div></div>
+        <div class="chip"><div class="k">連続ハズレ</div><div class="v" id="loseStreak">0</div></div>
+        <div class="chip"><div class="k">BONUS確定まで</div><div class="v" id="pityLeft">-</div></div>
+        <div class="chip"><div class="k">確定連チャン残り</div><div class="v" id="guaranteeLeft">0</div></div>
+      </div>
+
+      <div class="actions top">
+        <button class="spin iconBtn" id="spinBtn" title="スピン" aria-label="スピン">
+          <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='7,5 20,12 7,19' fill='white'/%3E%3C/svg%3E">
+        </button>
+        <button class="stop iconBtn" id="stopBtn" title="ストップ" aria-label="ストップ">
+          <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2' fill='white'/%3E%3C/svg%3E">
+        </button>
+        <button class="secondary iconBtn" id="autoBtn" title="オートスピン" aria-label="オートスピン">
+          <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4a8 8 0 1 1-7.2 4.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M3 4h5v5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+          <span id="autoBadge" class="autoBadge">0</span>
+        </button>
+        <button class="warn iconBtn" id="resetBtn" title="資金リセット" aria-label="資金リセット">
+          <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a9 9 0 1 1-8.4 5.8' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M3 3h5v5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+        </button>
+        <button class="secondary iconBtn" id="viewBtn" title="1画面モード切替" aria-label="1画面モード切替">
+          <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='5' width='16' height='14' rx='2' fill='none' stroke='white' stroke-width='2'/%3E%3Crect x='7' y='8' width='10' height='8' fill='white'/%3E%3C/svg%3E">
+        </button>
+      </div>
+
+      <div class="slotWrap">
+        <canvas id="slotCanvas" width="960" height="540"></canvas>
+        <div class="lineInfo">
+          <span>ライン: ①中段 ②上段 ③下段 ④↘ ⑤↗</span>
+          <span>停止ズレ最大: <b id="drift">0.0000</b> (許容 0.01)</span>
+        </div>
+        <div class="reelStops">
+          <button id="stopR1" class="reelStop" disabled>REEL 1 STOP</button>
+          <button id="stopR2" class="reelStop" disabled>REEL 2 STOP</button>
+          <button id="stopR3" class="reelStop" disabled>REEL 3 STOP</button>
+        </div>
+        <div class="mobileMoney">
+          <div class="mItem">
+            <div class="mLabel">獲得金額</div>
+            <div class="mVal" id="mobileLastWin">0</div>
+          </div>
+          <div class="mItem">
+            <div class="mLabel">合計金額</div>
+            <div class="mVal" id="mobileBalance">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <label>BET</label>
+          <input id="betSel" type="number" min="1" step="1" value="50">
+        </div>
+        <div class="control">
+          <label>有効ライン数</label>
+          <select id="lineSel">
+            <option value="1">1</option>
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+          </select>
+        </div>
+        <div class="control">
+          <label>自動スピン回数</label>
+          <input id="autoCnt" type="number" min="1" max="999" value="20">
+        </div>
+        <div class="control">
+          <label>速度</label>
+          <select id="speedSel">
+            <option value="1">通常</option>
+            <option value="0.72">高速</option>
+            <option value="0.55">超高速</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="result" class="result"></div>
+    </section>
+
+    <aside class="panel side">
+      <h2>配当表（3つ揃い）</h2>
+      <table>
+        <thead><tr><th>シンボル</th><th>倍率</th><th>現在の配当</th></tr></thead>
+        <tbody>
+          <tr><td>🃏🃏🃏</td><td>100x</td><td id="payWILD">-</td></tr>
+          <tr><td>7️⃣7️⃣7️⃣</td><td>50x</td><td id="pay7">-</td></tr>
+          <tr><td>💎💎💎</td><td>20x</td><td id="payBAR">-</td></tr>
+          <tr><td>🔔🔔🔔</td><td>12x</td><td id="payBELL">-</td></tr>
+          <tr><td>🍇🍇🍇</td><td>8x</td><td id="payGRAPE">-</td></tr>
+          <tr><td>🍋🍋🍋</td><td>6x</td><td id="payLEMON">-</td></tr>
+          <tr><td>🍒🍒🍒</td><td>5x</td><td id="payCHERRY">-</td></tr>
+          <tr><td>⭐×3以上</td><td>30x</td><td id="payBONUS">-</td></tr>
+          <tr><td>同種2つ+WILD等</td><td>救済配当</td><td>ライン配当の20%</td></tr>
+        </tbody>
+      </table>
+
+      <h2 style="margin-top:12px;">進行ログ</h2>
+      <ul id="log"></ul>
+    </aside>
+  </div>
+
+  <script>
+    var SAVE_KEY = "ultimate_slot_v1";
+    var UI_KEY = "ultimate_slot_ui_v1";
+
+    var symbols = [
+      { id: "CHERRY", txt: "🍒", color: "#ff6f8a", weight: 8, mult: 5 },
+      { id: "LEMON", txt: "🍋", color: "#ffd95f", weight: 24, mult: 6 },
+      { id: "GRAPE", txt: "🍇", color: "#b07bff", weight: 20, mult: 8 },
+      { id: "BELL", txt: "🔔", color: "#ffd17a", weight: 15, mult: 12 },
+      { id: "BAR", txt: "💎", color: "#76e3ff", weight: 12, mult: 20 },
+      { id: "7", txt: "7️⃣", color: "#ff8a8a", weight: 9, mult: 50 },
+      { id: "WILD", txt: "🃏", color: "#a4ffba", weight: 5, mult: 100 },
+      { id: "BONUS", txt: "⭐", color: "#ffc46d", weight: 8, mult: 0 }
+    ];
+
+    var payoutById = {};
+    symbols.forEach(function (s) { payoutById[s.id] = s.mult; });
+
+    var lines = [
+      [1,1,1],
+      [0,0,0],
+      [2,2,2],
+      [0,1,2],
+      [2,1,0]
+    ];
+
+    var state = {
+      balance: 1000,
+      bet: 50,
+      lineCount: 5,
+      lastWin: 0,
+      autoLeft: 0,
+      spinning: false,
+      loseStreak: 0,
+      pityThreshold: 8,
+      bonusReady: false,
+      forceBonusSpin: false,
+      guaranteedWinsLeft: 0,
+      forceGuaranteedSpin: false,
+      forceWinSymbol: "CHERRY"
+    };
+
+    var reelCount = 3;
+    var stripLen = 40;
+    var reels = [];
+    var lastTick = 0;
+
+    var canvas = document.getElementById("slotCanvas");
+    var ctx = canvas.getContext("2d");
+
+    var dom = {
+      balance: document.getElementById("balance"),
+      betView: document.getElementById("betView"),
+      lineView: document.getElementById("lineView"),
+      lastWin: document.getElementById("lastWin"),
+      mobileLastWin: document.getElementById("mobileLastWin"),
+      mobileBalance: document.getElementById("mobileBalance"),
+      loseStreak: document.getElementById("loseStreak"),
+      pityLeft: document.getElementById("pityLeft"),
+      guaranteeLeft: document.getElementById("guaranteeLeft"),
+      drift: document.getElementById("drift"),
+      betSel: document.getElementById("betSel"),
+      lineSel: document.getElementById("lineSel"),
+      autoCnt: document.getElementById("autoCnt"),
+      speedSel: document.getElementById("speedSel"),
+      spinBtn: document.getElementById("spinBtn"),
+      stopBtn: document.getElementById("stopBtn"),
+      stopR1: document.getElementById("stopR1"),
+      stopR2: document.getElementById("stopR2"),
+      stopR3: document.getElementById("stopR3"),
+      autoBtn: document.getElementById("autoBtn"),
+      autoBadge: document.getElementById("autoBadge"),
+      viewBtn: document.getElementById("viewBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      result: document.getElementById("result"),
+      log: document.getElementById("log"),
+      payWILD: document.getElementById("payWILD"),
+      pay7: document.getElementById("pay7"),
+      payBAR: document.getElementById("payBAR"),
+      payBELL: document.getElementById("payBELL"),
+      payGRAPE: document.getElementById("payGRAPE"),
+      payLEMON: document.getElementById("payLEMON"),
+      payCHERRY: document.getElementById("payCHERRY"),
+      payBONUS: document.getElementById("payBONUS")
+    };
+
+    var cellH = 140;
+    var reelW = 250;
+    var gap = 20;
+    var reelTop = 60;
+    var reelLeft = 80;
+
+    function addLog(msg) {
+      var li = document.createElement("li");
+      li.textContent = msg;
+      dom.log.insertBefore(li, dom.log.firstChild);
+      while (dom.log.children.length > 14) dom.log.removeChild(dom.log.lastChild);
+    }
+
+    function fmt(n) {
+      if (n < 1000) return Math.floor(n).toLocaleString("ja-JP");
+      var units = ["K","M","B","T","Qa","Qi"];
+      var u = -1;
+      while (n >= 1000 && u < units.length - 1) { n /= 1000; u += 1; }
+      return n.toFixed(n >= 100 ? 0 : n >= 10 ? 1 : 2) + units[u];
+    }
+    function yen(n) {
+      return Math.floor(n).toLocaleString("ja-JP") + "円";
+    }
+
+    function normalizeBet(v) {
+      var n = Math.floor(Number(v) || 0);
+      if (n < 1) n = 1;
+      if (n > 1000000000) n = 1000000000;
+      return n;
+    }
+
+    var audioCtx = null;
+    var sfxEnabled = true;
+    var spinOsc = null;
+    var spinGain = null;
+
+    function ensureAudio() {
+      if (!sfxEnabled) return null;
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, durationMs, type, volume) {
+      var ac = ensureAudio();
+      if (!ac) return;
+      var osc = ac.createOscillator();
+      var gain = ac.createGain();
+      osc.type = type || "sine";
+      osc.frequency.value = freq;
+      gain.gain.value = 0;
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      var now = ac.currentTime;
+      gain.gain.linearRampToValueAtTime(volume || 0.04, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + (durationMs / 1000));
+      osc.start(now);
+      osc.stop(now + (durationMs / 1000) + 0.02);
+    }
+
+    function startSpinSound() {
+      var ac = ensureAudio();
+      if (!ac) return;
+      stopSpinSound();
+      spinOsc = ac.createOscillator();
+      spinGain = ac.createGain();
+      spinOsc.type = "sawtooth";
+      spinOsc.frequency.value = 120;
+      spinGain.gain.value = 0.03;
+      spinOsc.connect(spinGain);
+      spinGain.connect(ac.destination);
+      spinOsc.start();
+    }
+
+    function stopSpinSound() {
+      if (spinOsc) {
+        try { spinOsc.stop(); } catch (e) {}
+      }
+      spinOsc = null;
+      spinGain = null;
+    }
+
+    function playReelStopSound(index) {
+      playTone(420 + index * 90, 80, "square", 0.05);
+    }
+
+    function playWinSound() {
+      playTone(620, 120, "triangle", 0.06);
+      setTimeout(function () { playTone(760, 130, "triangle", 0.06); }, 90);
+      setTimeout(function () { playTone(940, 170, "triangle", 0.07); }, 180);
+    }
+
+    function playLoseSound() {
+      playTone(210, 160, "sawtooth", 0.05);
+      setTimeout(function () { playTone(160, 220, "sawtooth", 0.04); }, 90);
+    }
+
+    function save() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    }
+
+    function loadUiPref() {
+      try {
+        var raw = localStorage.getItem(UI_KEY);
+        if (!raw) return null;
+        var v = JSON.parse(raw);
+        if (typeof v.oneScreen !== "boolean") return null;
+        return v.oneScreen;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveUiPref() {
+      try {
+        localStorage.setItem(UI_KEY, JSON.stringify({
+          oneScreen: document.body.classList.contains("one-screen")
+        }));
+      } catch (e) {}
+    }
+
+    function setOneScreenMode(on) {
+      document.body.classList.toggle("one-screen", !!on);
+      dom.viewBtn.style.outline = on ? "2px solid #9cc3ff" : "none";
+      dom.viewBtn.style.boxShadow = on ? "0 0 0 2px rgba(156,195,255,.25) inset" : "none";
+      saveUiPref();
+    }
+
+    function load() {
+      try {
+        var raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        var s = JSON.parse(raw);
+        if (!s) return;
+        state = Object.assign(state, s);
+        if (typeof state.loseStreak !== "number") state.loseStreak = 0;
+        if (typeof state.pityThreshold !== "number") state.pityThreshold = 8;
+        if (typeof state.bonusReady !== "boolean") state.bonusReady = false;
+        if (typeof state.forceBonusSpin !== "boolean") state.forceBonusSpin = false;
+        if (typeof state.guaranteedWinsLeft !== "number") state.guaranteedWinsLeft = 0;
+        if (typeof state.forceGuaranteedSpin !== "boolean") state.forceGuaranteedSpin = false;
+        if (!state.forceWinSymbol) state.forceWinSymbol = "CHERRY";
+        state.bet = normalizeBet(state.bet);
+        dom.betSel.value = String(state.bet);
+        dom.lineSel.value = String(state.lineCount);
+      } catch (e) {}
+    }
+
+    function buildStrip() {
+      var bag = [];
+      symbols.forEach(function (s) {
+        for (var i = 0; i < s.weight; i += 1) bag.push(s.id);
+      });
+      var strip = [];
+      for (var j = 0; j < stripLen; j += 1) {
+        strip.push(bag[Math.floor(Math.random() * bag.length)]);
+      }
+      return strip;
+    }
+
+    function initReels() {
+      reels = [];
+      for (var i = 0; i < reelCount; i += 1) {
+        reels.push({
+          strip: buildStrip(),
+          offset: 0,
+          spinSpeed: 0,
+          spinning: false
+        });
+      }
+    }
+
+    function wrapIdx(n, mod) {
+      var r = n % mod;
+      return r < 0 ? r + mod : r;
+    }
+
+    function getSymbolById(id) {
+      for (var i = 0; i < symbols.length; i += 1) if (symbols[i].id === id) return symbols[i];
+      return symbols[0];
+    }
+
+    function drawRoundedRect(x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+    }
+
+    function drawReel(idx, reel) {
+      var x = reelLeft + idx * (reelW + gap);
+      var y = reelTop;
+
+      drawRoundedRect(x, y, reelW, cellH * 3, 14, "#071123", "#2f4f86");
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, reelW, cellH * 3);
+      ctx.clip();
+
+      var base = Math.floor(reel.offset);
+      for (var k = base - 5; k <= base + 5; k += 1) {
+        var sy = y + cellH + (k - reel.offset) * cellH;
+        var sid = reel.strip[wrapIdx(k, reel.strip.length)];
+        var s = getSymbolById(sid);
+
+        drawRoundedRect(x + 10, sy + 10, reelW - 20, cellH - 20, 12, s.color, "rgba(255,255,255,.35)");
+        ctx.fillStyle = "#0b1020";
+        ctx.font = "900 50px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji','Yu Gothic UI'";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(s.txt, x + reelW / 2, sy + cellH / 2);
+      }
+      ctx.restore();
+    }
+
+    function drawLines() {
+      var x0 = reelLeft + 8;
+      var x1 = reelLeft + reelCount * reelW + (reelCount - 1) * gap - 8;
+      var yBase = reelTop;
+      var rowY = [yBase + cellH * 0.5, yBase + cellH * 1.5, yBase + cellH * 2.5];
+
+      for (var i = 0; i < state.lineCount; i += 1) {
+        var p = lines[i];
+        ctx.strokeStyle = "rgba(255,220,120,.55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (var r = 0; r < reelCount; r += 1) {
+          var px = reelLeft + reelW / 2 + r * (reelW + gap);
+          var py = rowY[p[r]];
+          if (r === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#fff2a7";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x0, rowY[1]);
+      ctx.lineTo(x1, rowY[1]);
+      ctx.stroke();
+    }
+
+    function drawFrame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawRoundedRect(20, 20, canvas.width - 40, canvas.height - 40, 18, "rgba(8,16,32,.75)", "#385f9f");
+
+      for (var i = 0; i < reelCount; i += 1) drawReel(i, reels[i]);
+      drawLines();
+    }
+
+    function updateReels(now) {
+      var allStop = true;
+      var maxDrift = 0;
+      var dt = lastTick ? (now - lastTick) / 1000 : 0;
+      lastTick = now;
+
+      for (var i = 0; i < reels.length; i += 1) {
+        var rl = reels[i];
+        if (rl.spinning) {
+          allStop = false;
+          rl.offset += rl.spinSpeed * dt;
+        }
+
+        var drift = Math.abs(rl.offset - Math.round(rl.offset));
+        if (drift > maxDrift) maxDrift = drift;
+      }
+
+      dom.drift.textContent = maxDrift.toFixed(4);
+
+      if (state.spinning && allStop) {
+        state.spinning = false;
+        settleResult();
+      }
+    }
+
+    function getGrid() {
+      var grid = [[], [], []];
+      for (var r = 0; r < reelCount; r += 1) {
+        var base = Math.round(reels[r].offset);
+        grid[0][r] = reels[r].strip[wrapIdx(base - 1, stripLen)];
+        grid[1][r] = reels[r].strip[wrapIdx(base, stripLen)];
+        grid[2][r] = reels[r].strip[wrapIdx(base + 1, stripLen)];
+      }
+      return grid;
+    }
+
+    function evaluateLine(a, b, c) {
+      var arr = [a, b, c];
+      var candidates = ["CHERRY","LEMON","GRAPE","BELL","BAR","7","WILD"];
+      var bestId = null;
+      var bestCount = 0;
+
+      for (var i = 0; i < candidates.length; i += 1) {
+        var id = candidates[i];
+        var count = 0;
+        for (var j = 0; j < arr.length; j += 1) {
+          if (arr[j] === id || arr[j] === "WILD") count += 1;
+        }
+        if (count > bestCount || (count === bestCount && (payoutById[id] || 0) > (payoutById[bestId] || 0))) {
+          bestCount = count;
+          bestId = id;
+        }
+      }
+
+      if (bestCount >= 3) return { win: true, mult: payoutById[bestId] || 0, id: bestId, kind: "full" };
+      if (bestCount === 2) {
+        var rescue = Math.max(1, Math.floor((payoutById[bestId] || 0) * 0.2));
+        return { win: true, mult: rescue, id: bestId, kind: "rescue" };
+      }
+      return { win: false, mult: 0, id: bestId, kind: "none" };
+    }
+
+    function settleResult() {
+      stopSpinSound();
+      var grid = getGrid();
+      var lineBet = state.bet / state.lineCount;
+      var total = 0;
+      var winLines = [];
+      var cherryTrigger = false;
+      var sevenTrigger = false;
+
+      for (var i = 0; i < state.lineCount; i += 1) {
+        var p = lines[i];
+        var s0 = grid[p[0]][0];
+        var s1 = grid[p[1]][1];
+        var s2 = grid[p[2]][2];
+        var ev = evaluateLine(s0, s1, s2);
+        if (ev.win && ev.mult > 0) {
+          var w = lineBet * ev.mult;
+          total += w;
+          winLines.push((i + 1) + "ライン " + ev.id + " x" + ev.mult + (ev.kind === "rescue" ? " (救済)" : ""));
+          if (ev.id === "CHERRY" && ev.kind === "full") cherryTrigger = true;
+          if (ev.id === "7" && ev.kind === "full") sevenTrigger = true;
+        }
+      }
+
+      var bonusCount = 0;
+      for (var r = 0; r < 3; r += 1) {
+        for (var c = 0; c < 3; c += 1) {
+          if (grid[r][c] === "BONUS") bonusCount += 1;
+        }
+      }
+      if (bonusCount >= 3) {
+        var b = state.bet * 30;
+        total += b;
+        winLines.push("BONUS x3+ 追加 x30");
+      }
+
+      if (state.forceGuaranteedSpin && total <= 0) {
+        var rescueWin = Math.floor(lineBet * 5);
+        total += rescueWin;
+        winLines.push("確定連チャン保証 CHERRY x5");
+      }
+
+      state.lastWin = Math.floor(total);
+      state.balance += state.lastWin;
+
+      if (state.lastWin > 0) {
+        dom.result.className = "result good";
+        dom.result.textContent = "WIN +" + fmt(state.lastWin) + "  | " + winLines.join(" / ");
+        playWinSound();
+      } else {
+        dom.result.className = "result bad";
+        dom.result.textContent = "LOSE -" + fmt(state.bet);
+        playLoseSound();
+      }
+
+      addLog("結果: " + (state.lastWin > 0 ? "WIN +" + fmt(state.lastWin) : "LOSE") + " / 残高 " + fmt(state.balance));
+
+      if (cherryTrigger) {
+        state.guaranteedWinsLeft = Math.max(state.guaranteedWinsLeft, 20);
+        addLog("🍒3成立! 次の20回は当たり確定");
+      }
+      if (sevenTrigger) {
+        state.guaranteedWinsLeft = Math.max(state.guaranteedWinsLeft, 50);
+        addLog("7️⃣7️⃣7️⃣成立! 次の50回は当たり確定");
+      }
+
+      if (state.lastWin > 0) {
+        state.loseStreak = 0;
+      } else {
+        state.loseStreak += 1;
+        if (state.loseStreak >= state.pityThreshold) {
+          state.bonusReady = true;
+          addLog("天井到達: 次回BONUS確定");
+        }
+      }
+      state.forceBonusSpin = false;
+      if (state.forceGuaranteedSpin && state.guaranteedWinsLeft > 0) state.guaranteedWinsLeft -= 1;
+      state.forceGuaranteedSpin = false;
+      renderHUD();
+      save();
+
+      if (state.autoLeft > 0) {
+        state.autoLeft -= 1;
+        if (state.autoLeft > 0 && state.balance >= state.bet) {
+          setTimeout(startSpin, 120);
+        } else {
+          state.autoLeft = 0;
+        }
+      }
+    }
+
+    function startSpin() {
+      ensureAudio();
+      if (state.spinning) return;
+      state.bet = normalizeBet(dom.betSel.value);
+      dom.betSel.value = String(state.bet);
+      if (state.balance < state.bet) {
+        dom.result.className = "result bad";
+        dom.result.textContent = "残高不足";
+        state.autoLeft = 0;
+        renderHUD();
+        return;
+      }
+
+      state.balance -= state.bet;
+      state.lastWin = 0;
+      state.spinning = true;
+      state.forceBonusSpin = state.bonusReady;
+      if (state.forceBonusSpin) state.bonusReady = false;
+      state.forceGuaranteedSpin = state.guaranteedWinsLeft > 0;
+      if (state.forceGuaranteedSpin) {
+        var pool = ["CHERRY", "LEMON", "GRAPE", "BELL"];
+        state.forceWinSymbol = pool[Math.floor(Math.random() * pool.length)];
+      } else {
+        state.forceWinSymbol = "CHERRY";
+      }
+      dom.result.className = "result warn";
+      dom.result.textContent = state.forceBonusSpin
+        ? "BONUS確定SPIN..."
+        : (state.forceGuaranteedSpin ? "当たり確定SPIN..." : "SPIN...");
+      startSpinSound();
+
+      var speed = Number(dom.speedSel.value || 1);
+      for (var i = 0; i < reels.length; i += 1) {
+        var rl = reels[i];
+        rl.spinSpeed = (18 + i * 3 + Math.random() * 4) / speed;
+        rl.spinning = true;
+      }
+
+      renderHUD();
+      save();
+    }
+
+    function stopSpinNow() {
+      if (!state.spinning) return;
+      for (var i = 0; i < reels.length; i += 1) {
+        if (reels[i].spinning) stopOneReel(i);
+      }
+      state.spinning = false;
+      settleResult();
+      addLog("STOP押下: 即停止");
+      renderHUD();
+    }
+
+    function stopOneReel(index) {
+      if (!state.spinning) return;
+      var reel = reels[index];
+      if (!reel || !reel.spinning) return;
+      if (state.forceBonusSpin) {
+        var near = Math.round(reel.offset);
+        var best = near;
+        var bestDist = 9999;
+        for (var s = near - stripLen; s <= near + stripLen; s += 1) {
+          var idx = wrapIdx(s, stripLen);
+          if (reel.strip[idx] !== "BONUS") continue;
+          var d = Math.abs(s - reel.offset);
+          if (d < bestDist) { bestDist = d; best = s; }
+        }
+        reel.offset = best;
+      } else if (state.forceGuaranteedSpin) {
+        var near2 = Math.round(reel.offset);
+        var best2 = near2;
+        var bestDist2 = 9999;
+        for (var t = near2 - stripLen; t <= near2 + stripLen; t += 1) {
+          var idx2 = wrapIdx(t, stripLen);
+          if (reel.strip[idx2] !== state.forceWinSymbol && reel.strip[idx2] !== "WILD") continue;
+          var d2 = Math.abs(t - reel.offset);
+          if (d2 < bestDist2) { bestDist2 = d2; best2 = t; }
+        }
+        reel.offset = best2;
+      } else {
+        reel.offset = Math.round(reel.offset);
+      }
+      reel.spinning = false;
+      playReelStopSound(index);
+      addLog("REEL " + (index + 1) + " 停止");
+      updateStopButtons();
+    }
+
+    function updateStopButtons() {
+      var spinning = state.spinning;
+      dom.stopR1.disabled = !spinning || !reels[0] || !reels[0].spinning;
+      dom.stopR2.disabled = !spinning || !reels[1] || !reels[1].spinning;
+      dom.stopR3.disabled = !spinning || !reels[2] || !reels[2].spinning;
+    }
+
+    function renderHUD() {
+      var lineBet = state.bet / state.lineCount;
+      dom.balance.textContent = fmt(state.balance);
+      dom.betView.textContent = fmt(state.bet);
+      dom.lineView.textContent = String(state.lineCount);
+      dom.lastWin.textContent = fmt(state.lastWin);
+      dom.mobileLastWin.textContent = yen(state.lastWin);
+      dom.mobileBalance.textContent = yen(state.balance);
+      dom.loseStreak.textContent = String(state.loseStreak);
+      dom.pityLeft.textContent = state.bonusReady ? "確定!" : String(Math.max(0, state.pityThreshold - state.loseStreak));
+      dom.guaranteeLeft.textContent = String(Math.max(0, state.guaranteedWinsLeft));
+      dom.autoBadge.textContent = String(state.autoLeft);
+      dom.payWILD.textContent = yen(lineBet * 100);
+      dom.pay7.textContent = yen(lineBet * 50);
+      dom.payBAR.textContent = yen(lineBet * 20);
+      dom.payBELL.textContent = yen(lineBet * 12);
+      dom.payGRAPE.textContent = yen(lineBet * 8);
+      dom.payLEMON.textContent = yen(lineBet * 6);
+      dom.payCHERRY.textContent = yen(lineBet * 5);
+      dom.payBONUS.textContent = yen(state.bet * 30);
+      updateStopButtons();
+    }
+
+    function loop(now) {
+      updateReels(now);
+      drawFrame();
+      requestAnimationFrame(loop);
+    }
+
+    dom.betSel.addEventListener("input", function () {
+      state.bet = normalizeBet(dom.betSel.value);
+      renderHUD();
+      save();
+    });
+
+    dom.lineSel.addEventListener("change", function () {
+      state.lineCount = Number(dom.lineSel.value);
+      renderHUD();
+      save();
+    });
+
+    dom.spinBtn.addEventListener("click", startSpin);
+    dom.stopBtn.addEventListener("click", stopSpinNow);
+    dom.stopR1.addEventListener("click", function () { stopOneReel(0); });
+    dom.stopR2.addEventListener("click", function () { stopOneReel(1); });
+    dom.stopR3.addEventListener("click", function () { stopOneReel(2); });
+
+    dom.autoBtn.addEventListener("click", function () {
+      if (state.autoLeft > 0) {
+        state.autoLeft = 0;
+        addLog("AUTO停止");
+        renderHUD();
+        return;
+      }
+      var cnt = Math.max(1, Math.min(999, Number(dom.autoCnt.value) || 1));
+      state.autoLeft = cnt;
+      addLog("AUTO開始 x" + cnt);
+      renderHUD();
+      startSpin();
+    });
+
+    dom.resetBtn.addEventListener("click", function () {
+      if (!confirm("残高を1000に戻しますか？")) return;
+      state.balance = 1000;
+      state.lastWin = 0;
+      state.autoLeft = 0;
+      state.loseStreak = 0;
+      state.bonusReady = false;
+      state.forceBonusSpin = false;
+      state.guaranteedWinsLeft = 0;
+      state.forceGuaranteedSpin = false;
+      state.forceWinSymbol = "CHERRY";
+      dom.result.className = "result";
+      dom.result.textContent = "資金をリセットしました";
+      renderHUD();
+      save();
+    });
+    dom.viewBtn.addEventListener("click", function () {
+      var nowOn = document.body.classList.contains("one-screen");
+      setOneScreenMode(!nowOn);
+    });
+
+    window.addEventListener("keydown", function (e) {
+      if (e.code === "Space") {
+        e.preventDefault();
+        startSpin();
+        return;
+      }
+      if (e.code === "Digit1" || e.code === "Numpad1") {
+        e.preventDefault();
+        stopOneReel(0);
+        return;
+      }
+      if (e.code === "Digit2" || e.code === "Numpad2") {
+        e.preventDefault();
+        stopOneReel(1);
+        return;
+      }
+      if (e.code === "Digit3" || e.code === "Numpad3") {
+        e.preventDefault();
+        stopOneReel(2);
+      }
+    });
+
+    load();
+    var pref = loadUiPref();
+    if (pref === null) {
+      setOneScreenMode(window.matchMedia && window.matchMedia("(max-width: 980px)").matches);
+    } else {
+      setOneScreenMode(pref);
+    }
+    initReels();
+    renderHUD();
+    addLog("準備完了: SPACE または SPIN");
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
